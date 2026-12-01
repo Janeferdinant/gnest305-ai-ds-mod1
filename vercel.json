@@ -1,9 +1,16 @@
 {
+  "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/",
-      "destination": "/gnest305_ai_ds_mod1.html"
+      "source": "/gnest305_ai_ds_mod1.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/gnest305_ai_ds_mod1",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
