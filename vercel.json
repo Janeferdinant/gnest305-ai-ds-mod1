@@ -24,6 +24,16 @@
       "permanent": true
     },
     {
+      "source": "/gnest305_ai_ds_mod3.html",
+      "destination": "/mod3/",
+      "permanent": true
+    },
+    {
+      "source": "/gnest305_ai_ds_mod3",
+      "destination": "/mod3/",
+      "permanent": true
+    },
+    {
       "source": "/gnest305_ai_ds_mod4.html",
       "destination": "/mod4/",
       "permanent": true

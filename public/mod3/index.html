@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GNEST305 AI & DS MOD3 — Cinematic Interactive Presentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="js/tailwind.config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-obsidian text-slate-100 antialiased">
+
+  <!-- Full-Screen 3D WebGL / Canvas2D Fallback -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Subtle Cinematic Vignette -->
+  <div class="fixed inset-0 pointer-events-none z-[1]" style="background: radial-gradient(circle at center, transparent 48%, rgba(5, 8, 17, 0.74) 100%);"></div>
+  <div class="letterbox-bar top-0"></div>
+  <div class="letterbox-bar letterbox-bottom"></div>
+
+  <!-- Persistent Footer (Always visible on every scene & view, even when HUD auto-hides) -->
+  <div id="persistent-footer" class="fixed bottom-[86px] right-4 sm:right-6 z-[35] pointer-events-none">
+    <div class="px-3 py-1 rounded-lg bg-obsidian/85 backdrop-blur-md border border-slate-700/50 text-[11px] font-mono text-slate-300 tracking-wide shadow-lg">
+      Jane Rose NF,asst. prof CSE
+    </div>
+  </div>
+
+  <!-- Black Screen Overlay (Key: B) -->
+  <div id="black-screen" class="fixed inset-0 bg-black z-[90] hidden items-center justify-center cursor-pointer" title="Press B or click to resume">
+    <span class="text-xs font-mono tracking-widest text-slate-700 uppercase">Screen Blanked · Press B to Resume</span>
+  </div>
+
+  <!-- Initial Start Overlay -->
+  <div id="start-overlay" class="fixed inset-0 z-[80] flex items-center justify-center p-6 bg-obsidian/92 backdrop-blur-xl transition-opacity duration-700">
+    <div class="max-w-2xl w-full glass-panel rounded-2xl p-8 sm:p-10 text-center border border-slate-700/50 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-wider uppercase mb-5">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        KTU · GNEST305 · Module 3
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+        GNEST305 AI &amp; DS MOD3
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-6">
+        An interactive, real-time WebGL cinematic documentary exploring Applied Probability, Conditional Geometry, Law of Total Probability, Bayes' Theorem, Maximum Likelihood Estimation (MLE), Correlation, and Least-Squares Regression.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-amber-400 font-semibold mb-1">6 Procedural 3D Scenes</div>
+          <div class="text-slate-400">Ensemble Constellation, 3D Venn, Bayesian Flow Tree, MLE Summit, Regression &amp; Vault.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-cyan-400 font-semibold mb-1">Clean Voice Narration</div>
+          <div class="text-slate-400">Pure browser Web Speech API narration with synchronized subtitles — zero background noise.</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+          <div class="text-emerald-400 font-semibold mb-1">All PDF Numericals Live</div>
+          <div class="text-slate-400">Interactive Conditional, 8-preset Bayes Engine, MLE Summit, Correlation/Regression &amp; Vault.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-begin" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-amber-500 hover:from-cyan-400 hover:to-amber-400 text-obsidian font-semibold text-sm tracking-wide shadow-lg shadow-cyan-500/20 transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Begin Documentary
+        </button>
+        <button id="btn-begin-explore" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-medium text-sm border border-slate-700 transition-all">
+          Start in Exploration Mode
+        </button>
+      </div>
+
+      <p class="mt-6 text-[11px] text-slate-500 font-mono">
+        Voice narration uses local Web Speech API (zero background noise) · Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">H</kbd> for shortcuts
+      </p>
+      <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs text-slate-400 font-mono">
+        Jane Rose NF,asst. prof CSE
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Cinematic Header -->
+  <header id="hud-top" class="fixed top-0 left-0 right-0 z-30 p-3 sm:p-5 flex items-center justify-between gap-3 hud-transition">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="btn-overview-top" class="glass-panel px-3 py-2 rounded-xl text-xs font-mono text-cyan-300 hover:text-white hover:border-cyan-400/50 transition-colors flex items-center gap-2 shrink-0" title="Scene Overview (O)">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="hud-scene-badge">SCENE 01 / 06</span>
+      </button>
+      <div class="hidden sm:block truncate">
+        <div id="hud-scene-title" class="text-sm font-semibold text-white truncate">The Architecture of Uncertainty</div>
+        <div id="hud-beat-title" class="text-[11px] text-slate-400 font-mono truncate">Beat 1 · Foundations of Probability</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="glass-panel rounded-xl p-1 flex items-center text-[11px] font-medium">
+        <button data-mode="documentary" class="mode-btn px-2.5 py-1 rounded-lg transition-colors bg-cyan-500/20 text-cyan-300">Documentary</button>
+        <button data-mode="exploration" class="mode-btn px-2.5 py-1 rounded-lg transition-colors text-slate-400 hover:text-white">Exploration</button>
+        <button data-mode="presenter" class="mode-btn px-2.5 py-1 rounded-lg transition-colors text-slate-400 hover:text-white">Presenter</button>
+      </div>
+
+      <button id="btn-notes-toggle" class="glass-panel p-2 rounded-xl text-slate-300 hover:text-amber-300 transition-colors" title="Speaker Notes (N)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </button>
+      <button id="btn-transcript-toggle" class="glass-panel p-2 rounded-xl text-slate-300 hover:text-cyan-300 transition-colors" title="Transcript &amp; Export (T)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      </button>
+      <button id="btn-help-toggle" class="glass-panel p-2 rounded-xl text-slate-300 hover:text-emerald-300 transition-colors" title="Keyboard Shortcuts (H)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </button>
+      <button id="btn-fullscreen" class="glass-panel p-2 rounded-xl text-slate-300 hover:text-white transition-colors" title="Fullscreen (F)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Narrative Card (Left Side) -->
+  <aside id="narrative-card" class="fixed top-20 left-4 sm:left-6 z-20 w-[calc(100vw-2rem)] sm:w-[375px] max-h-[calc(100vh-14rem)] overflow-y-auto custom-scroll glass-panel rounded-2xl p-5 transition-all duration-500">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span id="card-kicker" class="text-[10px] font-mono uppercase tracking-widest text-amber-400">Scene 01 · Beat 1</span>
+      <div id="beat-dots" class="flex items-center gap-1.5"></div>
+    </div>
+    <h2 id="card-heading" class="font-serif text-xl sm:text-2xl font-bold text-white leading-snug mb-2"></h2>
+    <p id="card-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3"></p>
+    <div id="card-highlights" class="space-y-2 text-xs"></div>
+    <div id="card-formula" class="mt-3 hidden p-2.5 rounded-xl bg-slate-950/85 border border-cyan-500/25 font-mono text-xs text-cyan-300 text-center"></div>
+  </aside>
+
+  <!-- Interactive Simulation / Vault Panel (Right Side) -->
+  <section id="sim-panel" class="fixed top-20 right-4 sm:right-6 z-20 w-[calc(100vw-2rem)] sm:w-[435px] max-h-[calc(100vh-14rem)] overflow-y-auto custom-scroll glass-panel rounded-2xl p-5 hidden transition-all duration-500"></section>
+
+  <!-- Speaker Notes Drawer (Key: N) -->
+  <div id="notes-drawer" class="fixed top-20 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] sm:w-96 glass-panel rounded-2xl p-5 hidden border-amber-500/30">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <h3 class="text-xs font-mono uppercase tracking-wider text-amber-300">Presenter Notes</h3>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="presenter-timer" class="text-xs font-mono text-slate-400">00:00</span>
+        <button onclick="openPresenterPopup()" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300" title="Open Separate Presenter Window (P)">Popup</button>
+        <button onclick="togglePanel('notes-drawer', false)" class="text-slate-400 hover:text-white text-sm">&times;</button>
+      </div>
+    </div>
+    <div id="notes-content" class="text-xs text-slate-200 leading-relaxed space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+    <div class="mt-3 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+      <span class="text-cyan-400 font-mono">NEXT:</span> <span id="notes-next-preview">—</span>
+    </div>
+  </div>
+
+  <!-- Synchronized Subtitles -->
+  <div id="subtitle-container" class="fixed bottom-[118px] left-1/2 -translate-x-1/2 z-25 w-[90vw] max-w-3xl text-center pointer-events-none transition-opacity duration-300">
+    <div id="subtitle-box" class="inline-block px-5 py-2.5 rounded-xl bg-obsidian/88 backdrop-blur-md border border-slate-700/50 text-slate-100 text-xs sm:text-sm md:text-base leading-relaxed shadow-2xl">
+      Press Play to begin synchronized voice narration.
+    </div>
+  </div>
+
+  <!-- Bottom Playback Control HUD -->
+  <footer id="hud-bottom" class="fixed bottom-0 left-0 right-0 z-30 px-3 sm:px-6 pb-3 pt-2 hud-transition">
+    <div class="max-w-6xl mx-auto glass-panel rounded-2xl px-4 py-2.5 flex flex-col gap-2">
+      <div class="flex items-center gap-3">
+        <span id="time-current" class="text-[11px] font-mono text-slate-400 w-10 text-right">00:00</span>
+        <div class="relative flex-1 flex items-center">
+          <input id="timeline-scrubber" type="range" min="0" max="100" value="0" step="0.1" class="w-full" />
+          <div id="chapter-markers" class="absolute inset-0 pointer-events-none flex items-center"></div>
+        </div>
+        <span id="time-total" class="text-[11px] font-mono text-slate-400 w-10">00:00</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev-scene" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Previous Scene (Up)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+          </button>
+          <button id="btn-prev-beat" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Previous Beat (Left)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="btn-play-pause" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-obsidian font-semibold text-xs flex items-center gap-1.5 transition-colors" title="Play / Pause (Space)">
+            <svg id="icon-play" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="label-play">Play</span>
+          </button>
+          <button id="btn-next-beat" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Next Beat (Right)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button id="btn-next-scene" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Next Scene (Down)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+          </button>
+          <button id="btn-restart-scene" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-amber-300 transition-colors" title="Restart Scene (R)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.85-3.36L20 7M20 15a9 9 0 01-14.85 3.36L4 17"/></svg>
+          </button>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 text-[11px] font-mono text-slate-400 tracking-wide">
+          <span>GNEST305 AI &amp; DS MOD3</span>
+          <span class="text-slate-600">·</span>
+          <span id="speech-status" class="text-cyan-400/90">Voice-Only Narration</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs">
+          <select id="speed-select" class="bg-slate-900/90 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-400" title="Playback Speed">
+            <option value="0.5">0.5×</option>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2.0×</option>
+          </select>
+
+          <button id="btn-voice-toggle" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[11px] font-mono" title="Voice Narration (V)">VO</button>
+          <button id="btn-sub-toggle" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white border border-slate-600 text-[11px] font-mono" title="Subtitles (C)">CC</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scene Overview Modal (Key: O) -->
+  <div id="overview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8 bg-obsidian/85 backdrop-blur-lg">
+    <div class="max-w-5xl w-full glass-panel rounded-2xl p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-white">Scene Overview</h2>
+          <p class="text-xs text-slate-400">GNEST305 AI &amp; DS MOD3 — Applied Probability, Bayes, MLE, Correlation &amp; Regression</p>
+        </div>
+        <button onclick="togglePanel('overview-modal', false)" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Searchable Transcript & Subtitle Export Modal (Key: T) -->
+  <div id="transcript-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8 bg-obsidian/85 backdrop-blur-lg">
+    <div class="max-w-3xl w-full glass-panel rounded-2xl p-6 max-h-[85vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-white">Interactive Transcript</h2>
+          <p class="text-xs text-slate-400">Click any segment to jump directly to that scene and beat.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportTranscript('txt')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 border border-slate-700">TXT</button>
+          <button onclick="exportTranscript('srt')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300 border border-slate-700">SRT</button>
+          <button onclick="exportTranscript('vtt')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-emerald-300 border border-slate-700">WebVTT</button>
+          <button onclick="togglePanel('transcript-modal', false)" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">&times;</button>
+        </div>
+      </div>
+      <input id="transcript-search" type="text" placeholder="Search narration (e.g., Bayes, Ensemble, MLE, Pearson, Regression)..." class="w-full mb-4 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+      <div id="transcript-list" class="space-y-2 overflow-y-auto custom-scroll pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal (Key: H / ?) -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/85 backdrop-blur-lg">
+    <div class="max-w-xl w-full glass-panel rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-serif text-xl font-bold text-white">Keyboard Shortcuts &amp; Controls</h2>
+        <button onclick="togglePanel('help-modal', false)" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Play / Pause</span><kbd class="font-mono text-cyan-300">Space</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Next / Prev Beat</span><kbd class="font-mono text-cyan-300">→ / ←</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Prev / Next Scene</span><kbd class="font-mono text-cyan-300">↑ / ↓</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">First / Last Scene</span><kbd class="font-mono text-cyan-300">Home / End</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Fullscreen</span><kbd class="font-mono text-cyan-300">F</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Auto-Play Toggle</span><kbd class="font-mono text-cyan-300">A</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Mute Master</span><kbd class="font-mono text-cyan-300">M</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Voice Narration</span><kbd class="font-mono text-cyan-300">V</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Subtitles</span><kbd class="font-mono text-cyan-300">C</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Speaker Notes</span><kbd class="font-mono text-cyan-300">N</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Presenter Popup</span><kbd class="font-mono text-cyan-300">P</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Scene Overview</span><kbd class="font-mono text-cyan-300">O</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Transcript</span><kbd class="font-mono text-cyan-300">T</kbd></div>
+        <div class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span class="text-slate-400">Restart / Blank</span><kbd class="font-mono text-cyan-300">R / B</kbd></div>
+      </div>
+      <p class="mt-4 text-[11px] text-slate-400">Tip: Drag on the 3D canvas to orbit the camera. Press <kbd class="font-mono text-slate-200">Esc</kbd> to close overlays.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs font-mono text-cyan-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
