@@ -1,31 +1,40 @@
-# GNEST305 AI & DS — Module 1 Interactive Presentation
+# GNEST305 AI & DS — Interactive Presentations
 
-Cinematic 3D interactive web presentation covering **KTU GNEST305 (Introduction to AI & Data Science) — Module 1**, built with Three.js and Tailwind CSS.
+Cinematic 3D interactive web presentations covering **KTU GNEST305 (Introduction to AI & Data Science)** (Module 1 & Module 4), built with Three.js and Tailwind CSS.
 
 ## Project Structure
 
 ```text
 .
 ├── public/
-│   ├── index.html             # Presentation markup and UI overlays
-│   ├── css/
-│   │   └── styles.css         # Custom HUD, glassmorphism, and layout styles
-│   └── js/
-│       ├── tailwind.config.js # Tailwind theme and font configuration
-│       └── app.js             # Three.js scenes, narration, and controls
+│   ├── index.html              # Module Hub landing page (/ -> mod1/ & mod4/)
+│   ├── mod1/                   # Module 1: Foundations of ML & Neural Networks
+│   │   ├── index.html
+│   │   ├── css/styles.css
+│   │   └── js/
+│   │       ├── tailwind.config.js
+│   │       └── app.js
+│   └── mod4/                   # Module 4: Data Science Lifecycle, Modelling & Big Data
+│       ├── index.html
+│       ├── css/styles.css
+│       └── js/
+│           ├── tailwind.config.js
+│           └── app.js
 ├── .gitignore
-├── vercel.json                # Static output directory & clean URLs config
+├── vercel.json                 # Static output directory, trailingSlash & redirects
 └── README.md
 ```
 
 ## Live Deployment
 
-- **Production:** https://gnest305-ai-ds-mod1.vercel.app
+- **Hub:** https://gnest305-ai-ds-mod1.vercel.app/
+- **Module 1:** https://gnest305-ai-ds-mod1.vercel.app/mod1/
+- **Module 4:** https://gnest305-ai-ds-mod1.vercel.app/mod4/
 - **Repository:** https://github.com/Janeferdinant/gnest305-ai-ds-mod1
 
 ## Local Preview
 
-Open `public/index.html` directly in a browser or serve `public/` with any static file server:
+Serve `public/` with any static file server:
 
 ```bash
 npx serve public
