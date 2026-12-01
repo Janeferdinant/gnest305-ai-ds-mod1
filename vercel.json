@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/gnest305_ai_ds_mod1.html"
+    }
+  ]
+}
